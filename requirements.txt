@@ -32,7 +32,7 @@ nomadnet==1.2.7
 # Web app stack
 flask==3.1.3
 flask-login==0.6.3
-authlib==1.7.2
+authlib==1.9.1
 requests==2.34.2
 pyyaml==6.0.3
 gunicorn==26.0.0
@@ -56,4 +56,4 @@ Micron2HTML==1.1.1
 # Dockerfile `pip install --upgrade` keeps it under the same
 # version-bump discipline as every other dependency here instead of
 # floating unpinned.
-setuptools==83.0.0
+setuptools==84.1.0

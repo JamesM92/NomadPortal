@@ -34,7 +34,7 @@ WORKDIR /app
 # pins setuptools explicitly (see its own comment there) — the base
 # image's ensurepip-installed setuptools (70.3.0) carries CVE-2025-47273.
 # A plain `pip install -r requirements.txt` correctly resolves and
-# installs the pinned setuptools==83.0.0 into site-packages, confirmed
+# installs the pinned the setuptools version pinned in requirements.txt into site-packages, confirmed
 # clean in the build log. Two Trivy findings that remain after this —
 # a phantom "setuptools 70.3.0" (no such version exists anywhere in
 # this image; see the diligence trail in .trivyignore) and pip's own

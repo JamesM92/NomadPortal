@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Security: dependency updates.** authlib 1.7.2 → 1.9.1 and setuptools
+  83.0.0 → 84.1.0, for the advisories pip-audit reports against the old pins.
+
 - **Gap between rows of text.** The newlines between the converter's row
   `<div>`s were drawn as empty 22px lines, because the page area is
   `white-space: pre`. Literal blocks had a smaller gap of their own: a more
