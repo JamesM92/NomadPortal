@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Gap between rows on pages with no `#!bg` / `#!fg` header.** The earlier
+  row-gap fix was applied to the `.mu-page` wrapper, which the converter only
+  emits for pages with one of those headers. It now applies to the page area.
+
 - **Releases are only published after tests and security scans pass.**
   Previously any `v*` tag built and pushed `:latest` with no checks.
 

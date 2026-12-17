@@ -807,7 +807,10 @@ body {
   min-width: 0;
   background: #000000;
   color: #dddddd;
-  white-space: pre;
+  /* Must not be `pre`: the converter puts a newline between row <div>s, and
+   * each would be drawn as an empty line, i.e. a gap under every row. Rows
+   * and literal blocks set their own `pre`. */
+  white-space: normal;
   line-height: normal;
   font-size: 16.64px;
 }
@@ -870,10 +873,6 @@ body {
  * comments). We override Micron2HTML's `.mu-page` inline-style wrapper so the
  * page bg/fg always come from `#page-content`, matching MeshChat. */
 .mu-page {
-  /* The converter puts a newline between row <div>s. Under #page-content's
-   * `white-space: pre` each one is drawn as an empty line, i.e. a gap under
-   * every row. Rows set their own `pre`. */
-  white-space: normal;
   padding: 0;
   min-height: 100%;
   background: transparent !important;
