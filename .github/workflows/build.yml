@@ -78,9 +78,7 @@ jobs:
   # JavaScript off. No Reticulum stack is involved.
   e2e:
     name: Browser tests
-    # Pinned: ubuntu-latest is 26.04, which Playwright 1.55 cannot install
-    # Chromium on. Moving to a Playwright that can needs Node 20 or newer.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
@@ -99,6 +97,11 @@ jobs:
 
       - name: Install dependencies for the mock backend
         run: pip install -r requirements.txt
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
 
       - name: Install browser test dependencies
         working-directory: tests/e2e

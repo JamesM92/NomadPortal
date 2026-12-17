@@ -7,6 +7,6 @@
     "test": "node run.js"
   },
   "dependencies": {
-    "playwright": "1.55.1"
+    "playwright": "1.66.0"
   }
 }
