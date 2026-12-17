@@ -24,6 +24,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Security: executable pages have a time limit.** A page script that hung
+  held a web thread until it finished, so a few visitors could take the site
+  offline. A script is now stopped after 30 seconds (`SITE_PAGE_TIMEOUT`), and
+  at most 4 run at once for web visitors and 4 for mesh visitors
+  (`SITE_PAGE_MAX_RUNNING`).
+
 - **Security: pip is no longer in the Docker image.** pip bundles its own old
   copies of certifi, urllib3, msgpack and setuptools, which was every
   remaining Trivy finding. Packages listed in `site/requirements.txt` are now

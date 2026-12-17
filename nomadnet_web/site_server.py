@@ -15,11 +15,61 @@ stays constant across restarts.
 
 import logging
 import os
+import signal
+import subprocess
 import threading
 import time
 from typing import Optional
 
 log = logging.getLogger(__name__)
+
+
+def _env_number(name: str, default: float) -> float:
+    try:
+        value = float(os.environ.get(name, "") or default)
+    except ValueError:
+        return default
+    return value if 0 < value < float("inf") else default
+
+
+# Executable pages run on request from strangers. Each run has a time limit,
+# and only a few run at once, so slow pages cannot occupy every web thread.
+# Web and mesh visitors have separate slots so one cannot lock out the other.
+PAGE_SCRIPT_TIMEOUT_S = _env_number("SITE_PAGE_TIMEOUT", 30.0)
+PAGE_SLOT_WAIT_S = 2.0
+_PAGE_SLOTS = max(1, int(_env_number("SITE_PAGE_MAX_RUNNING", 4)))
+_WEB_SLOTS = threading.BoundedSemaphore(_PAGE_SLOTS)
+_MESH_SLOTS = threading.BoundedSemaphore(_PAGE_SLOTS)
+
+
+class PageScriptError(Exception):
+    """An executable page could not be run to completion. The message is
+    safe to show to the visitor."""
+
+
+def _run_page_script(file_path: str, env: dict, slots) -> bytes:
+    if not slots.acquire(timeout=PAGE_SLOT_WAIT_S):
+        raise PageScriptError("The site is busy. Try again in a moment.")
+    try:
+        # Its own session, so a timeout can stop the script and anything it
+        # started as one process group.
+        with subprocess.Popen(
+            [file_path], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            env=env, start_new_session=True,
+        ) as proc:
+            try:
+                out, _ = proc.communicate(timeout=PAGE_SCRIPT_TIMEOUT_S)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                log.warning("An executable page hit the %ss time limit and was stopped",
+                            PAGE_SCRIPT_TIMEOUT_S)
+                raise PageScriptError("The page took too long to load.") from None
+            return out
+    finally:
+        slots.release()
 
 DEFAULT_ANNOUNCE_INTERVAL = 6 * 60 * 60  # 6 hours — matches NomadNet's own default
 MIN_ANNOUNCE_INTERVAL     = 60           # 1 minute — guard against accidental flooding
@@ -216,7 +266,6 @@ class SiteServer:
 
         try:
             if not _is_windows() and os.access(file_path, os.X_OK):
-                import subprocess
                 # _build_env only forwards keys prefixed with `field_` /
                 # `var_` to the executable's env. Over-RNS requests come
                 # through browser.fetch_page which already prefixes; local
@@ -230,20 +279,17 @@ class SiteServer:
                             norm_data[k] = v
                         else:
                             norm_data[f"field_{k}"] = v
-                result = subprocess.run(
-                    [file_path],
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.DEVNULL,
-                    env=_build_env(
-                        None,
-                        local_identity_hex or None,
-                        norm_data,
-                        node_destination=self._node_hash,
-                    ),
+                env = _build_env(
+                    None,
+                    local_identity_hex or None,
+                    norm_data,
+                    node_destination=self._node_hash,
                 )
-                return result.stdout, None
+                return _run_page_script(file_path, env, _WEB_SLOTS), None
             with open(file_path, "rb") as fh:
                 return fh.read(), None
+        except PageScriptError as exc:
+            return None, str(exc)
         except Exception as exc:
             log.error("Error serving local page %s: %s", file_path, exc)
             return None, str(exc)
@@ -377,11 +423,10 @@ class SiteServer:
             if not _is_windows() and os.access(file_path, os.X_OK):
                 env = _build_env(link_id, remote_identity, data,
                                  node_destination=self._node_hash)
-                import subprocess
-                result = subprocess.run(
-                    [file_path], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env
-                )
-                return result.stdout
+                try:
+                    return _run_page_script(file_path, env, _MESH_SLOTS)
+                except PageScriptError as exc:
+                    return f">Page Unavailable\n\n{exc}".encode("utf-8")
 
             with open(file_path, "rb") as fh:
                 return fh.read()
@@ -521,7 +566,6 @@ def load_allowed_hashes(allowed_path: str, timeout: float = _ALLOWED_SCRIPT_TIME
         if not os.path.isfile(allowed_path):
             return set()
         if not _is_windows() and os.access(allowed_path, os.X_OK):
-            import subprocess
             result = subprocess.run(
                 [allowed_path], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                 timeout=timeout,

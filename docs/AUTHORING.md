@@ -106,6 +106,8 @@ psycopg2-binary>=2.9
 redis>=5.0
 ```
 
+An executable page has 30 seconds to finish, and at most 4 run at once for web visitors (and 4 for mesh visitors). Change these with the `SITE_PAGE_TIMEOUT` and `SITE_PAGE_MAX_RUNNING` environment variables.
+
 On the next container start, the entrypoint runs `uv pip install --target /site/lib -r site/requirements.txt`. First start is slower (download), subsequent starts are near-instant (already-installed entries are quick). All packages are importable from your scripts via the `PYTHONPATH=/site/lib` env var that's already set up.
 
 **The `requirements.txt` is fully trusted.** Anyone who can write to it can install any package and run any code. Treat it like the rest of `site/pages/` — only put trusted packages there.
