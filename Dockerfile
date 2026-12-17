@@ -90,7 +90,7 @@ ENV RNS_CONFIG_DIR=/config/reticulum \
 # containers that are still warming past that mark start reporting
 # unhealthy, which is the correct signal at that point.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=300s --retries=3 \
-  CMD python -c "import os, urllib.request, ssl; https=(os.environ.get('WEB_PORT_HTTPS') or '').strip(); http=(os.environ.get('WEB_PORT') or '').strip(); port=https or http or '8443'; tls=bool(https) or (not http); ctx=(ssl._create_unverified_context() if tls else None); urllib.request.urlopen(f'{\"https\" if tls else \"http\"}://localhost:{port}/healthz', context=ctx, timeout=4)"
+  CMD ["python", "-c", "import os, urllib.request, ssl; https=(os.environ.get('WEB_PORT_HTTPS') or '').strip(); http=(os.environ.get('WEB_PORT') or '').strip(); port=https or http or '8443'; tls=bool(https) or (not http); ctx=(ssl._create_unverified_context() if tls else None); urllib.request.urlopen(f'{\"https\" if tls else \"http\"}://localhost:{port}/healthz', context=ctx, timeout=4)"]
 
 USER nomadnet
 
