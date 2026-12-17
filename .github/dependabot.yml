@@ -10,22 +10,25 @@ version: 2
 updates:
   - package-ecosystem: pip
     directory: /
+    target-branch: dev
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
-    groups:
-      reticulum-stack:
-        patterns:
-          - rns
-          - lxmf
-          - nomadnet
+    # Pinned on purpose: a newer stack is suspected of breaking links, and
+    # CI cannot test against a real mesh. Bump these by hand.
+    ignore:
+      - dependency-name: rns
+      - dependency-name: lxmf
+      - dependency-name: nomadnet
 
   - package-ecosystem: docker
     directory: /
+    target-branch: dev
     schedule:
       interval: monthly
 
   - package-ecosystem: github-actions
     directory: /
+    target-branch: dev
     schedule:
       interval: monthly

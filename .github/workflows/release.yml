@@ -6,8 +6,19 @@ on:
       - 'v*'
 
 jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+
+  security:
+    uses: ./.github/workflows/security.yml
+    permissions:
+      contents: read
+
   publish:
     name: Publish image to GHCR
+    needs: [build, security]
     runs-on: ubuntu-latest
     permissions:
       contents: read

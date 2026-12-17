@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Releases are only published after tests and security scans pass.**
+  Previously any `v*` tag built and pushed `:latest` with no checks.
+
 - **Security: executable pages have a time limit.** A page script that hung
   held a web thread until it finished, so a few visitors could take the site
   offline. A script is now stopped after 30 seconds (`SITE_PAGE_TIMEOUT`), and

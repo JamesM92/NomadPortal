@@ -11,6 +11,7 @@ name: Security audit
 #   gitleaks   — Detect accidentally committed secrets (API keys, tokens, …)
 
 on:
+  workflow_call:   # run by release.yml before anything is published
   push:
     branches: [main, dev]
   pull_request:
@@ -39,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install bandit
@@ -52,7 +53,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: hadolint/hadolint-action@v3.3.0
+      - uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: Dockerfile
           # Fail only on errors (not warnings/info) by default — change to
