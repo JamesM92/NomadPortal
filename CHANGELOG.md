@@ -22,6 +22,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > (sites, peers and relays for guests) stays: the kiosk's access settings are
 > built around it.
 
+### Fixed
+
+- **Gap between rows of text.** The newlines between the converter's row
+  `<div>`s were drawn as empty 22px lines, because the page area is
+  `white-space: pre`. Literal blocks had a smaller gap of their own: a more
+  specific rule overrode their `line-height: 1`. Covered by browser suite 19.
+- **Emoji shown as two boxes.** The wide-glyph alignment pass split emoji into
+  their UTF-16 surrogate halves. Covered by browser suite 19.
+
 ### Added
 
 - **Phone behaviour for the interface around the page.** No grey flash on tap;

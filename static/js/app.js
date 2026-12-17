@@ -1383,16 +1383,20 @@ function _normalizeWideGlyphs(container) {
     const text = node.data;
     for (let i = 0; i < text.length; i++) {
       const code = text.codePointAt(i);
+      // Emoji are two UTF-16 units: measure and wrap both together.
+      const len = code > 0xFFFF ? 2 : 1;
+      const start = i;
+      i += len - 1;
       // Fast-skip plain ASCII/Latin/Greek/Cyrillic and most accented
       // text (below U+2190 "Arrows") plus combining diacritics
       // (U+0300-036F) — the vast bulk of any page's real content, and
       // never the problem this function exists for.
       if (code < 0x2190 && !(code >= 0x0300 && code <= 0x036F)) continue;
-      range.setStart(node, i);
-      range.setEnd(node, i + 1);
+      range.setStart(node, start);
+      range.setEnd(node, start + len);
       const w = range.getBoundingClientRect().width;
       if (w > 0 && Math.abs(w - cellWidth) > cellWidth * 0.15) {
-        targets.push({ node, index: i, width: w });
+        targets.push({ node, index: start, len, width: w });
       }
     }
   }
@@ -1403,9 +1407,9 @@ function _normalizeWideGlyphs(container) {
   // still pending against the same original node.
   targets.sort((a, b) => b.index - a.index);
   for (const t of targets) {
-    const ch = t.node.data[t.index];
+    const ch = t.node.data.slice(t.index, t.index + t.len);
     const after = t.node.splitText(t.index);
-    after.data = after.data.slice(1); // drop the character being replaced below
+    after.data = after.data.slice(t.len); // drop the character being replaced below
     const span = document.createElement('span');
     span.className = 'mu-wide-glyph';
     span.textContent = ch;

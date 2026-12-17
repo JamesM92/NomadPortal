@@ -687,8 +687,7 @@ body {
  * switches from `white-space: pre` (preserves ASCII art column
  * alignment) to `pre-wrap` (long prose lines wrap inside the column).
  * Toggle lives in the topbar Raw row. */
-#page-content.wrap-prose .mu-line,
-#page-content.wrap-prose .mu-page {
+#page-content.wrap-prose .mu-line {
   white-space: pre-wrap;
 }
 
@@ -871,6 +870,10 @@ body {
  * comments). We override Micron2HTML's `.mu-page` inline-style wrapper so the
  * page bg/fg always come from `#page-content`, matching MeshChat. */
 .mu-page {
+  /* The converter puts a newline between row <div>s. Under #page-content's
+   * `white-space: pre` each one is drawn as an empty line, i.e. a gap under
+   * every row. Rows set their own `pre`. */
+  white-space: normal;
   padding: 0;
   min-height: 100%;
   background: transparent !important;
@@ -941,7 +944,6 @@ body {
 }
 .mu-blank { display: block; line-height: 1; height: 1em; }
 .mu-h1, .mu-h2, .mu-h3 { line-height: 1.2; padding: 2px 0; }
-pre.mu-literal { line-height: 1; }
 
 /* ---- Dividers ----
  * MeshChat parity:
@@ -1108,7 +1110,9 @@ input[type="checkbox"][disabled], input[type="radio"][disabled] {
   white-space: pre;
   font-family: inherit;
   font-size: inherit;
-  line-height: inherit;
+  /* Same as .mu-line. Not `inherit`: that resolves to #page-content's
+   * `normal` (~1.32 with this font) and leaves a gap under every row. */
+  line-height: 1;
   color: inherit;
   background: transparent;
   border: 0;
