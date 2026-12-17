@@ -1,30 +1,16 @@
 name: Branch image
 
-# Build and publish a branch-scoped image to GHCR on every push to `dev`
-# or any `feature/**` branch. Lets in-progress work be tested with
-# `docker compose pull` against the branch-scoped tag without merging.
+# Build and publish an image to GHCR on every push to `dev`, so in-progress
+# work can be tested with `docker compose pull` before it is released.
+# Work branches get no image: CI/CD runs on main and dev only.
 #
-# Tags published (branch name is slugified — slashes → hyphens):
-#   - :<branch-slug>              always points at the latest branch commit
-#   - :<branch-slug>-<short-sha>  immutable per-commit tag for pinning / rollback
-#
-# Examples:
-#   dev                                        → :dev, :dev-abc1234
-#   feature/parity-phase1-propagation-sync     → :feature-parity-phase1-propagation-sync,
-#                                                :feature-parity-phase1-propagation-sync-abc1234
-#
-# Rationale for including feature branches: this project's dev-branch
-# workflow (see /home/james/.claude/CLAUDE.md) uses feature branches
-# for multi-commit work that shouldn't destabilise `dev`. Operators
-# need to be able to soak-test a feature branch on real hardware
-# before we merge it — a published image with a predictable tag
-# makes that trivial.
+# Tags published:
+#   - :dev              always points at the latest dev commit
+#   - :dev-<short-sha>  immutable per-commit tag for pinning / rollback
 
 on:
   push:
-    branches:
-      - dev
-      - "feature/**"
+    branches: [dev]
 
 jobs:
   publish:
