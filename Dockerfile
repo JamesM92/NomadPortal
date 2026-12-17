@@ -30,19 +30,13 @@ RUN groupadd -r -g 1000 nomadnet \
 
 WORKDIR /app
 
-# Install Python dependencies first (layer-cached). requirements.txt
-# pins setuptools explicitly (see its own comment there) — the base
-# image's ensurepip-installed setuptools (70.3.0) carries CVE-2025-47273.
-# A plain `pip install -r requirements.txt` correctly resolves and
-# installs the pinned the setuptools version pinned in requirements.txt into site-packages, confirmed
-# clean in the build log. Two Trivy findings that remain after this —
-# a phantom "setuptools 70.3.0" (no such version exists anywhere in
-# this image; see the diligence trail in .trivyignore) and pip's own
-# vendored msgpack copy (pip 26.2.1 is the current PyPI release, so
-# there's nothing newer to bump to) — are accepted-risk exceptions,
-# not overlooked. See .trivyignore for the full investigation.
+# Install Python dependencies first (layer-cached), then remove pip. pip
+# bundles its own copies of certifi, urllib3, msgpack and setuptools, which
+# lag behind their security fixes. The one thing that needs an installer at
+# runtime (site/requirements.txt, see entrypoint.sh) uses uv.
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt uv==0.13.17 \
+ && pip uninstall -y pip
 
 # Copy application source (Micron2HTML is installed via pip, not bundled)
 COPY nomadnet_web/     ./nomadnet_web/

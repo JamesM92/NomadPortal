@@ -363,7 +363,7 @@ psycopg2-binary>=2.9
 ```
 
 On the next container start, the entrypoint runs
-`pip install --target /site/lib -r site/requirements.txt`. Packages persist
+`uv pip install --target /site/lib -r site/requirements.txt`. Packages persist
 across restarts. The first install is slower, since it downloads the
 packages. Later starts skip entries that are already satisfied. An
 executable `.mu` page can `import` these packages directly, because

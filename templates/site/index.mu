@@ -371,7 +371,7 @@ Available environment variables:
 >>Adding Python packages
 
 Drop a `!site/requirements.txt`! file in the volume. The entrypoint
-runs `!pip install --target /site/lib -r site/requirements.txt`! on
+runs `!uv pip install --target /site/lib -r site/requirements.txt`! on
 every start. Installed packages persist across restarts.
 
 `=
@@ -390,9 +390,8 @@ Inside an executable .mu page:
   print(f"`F4af`!API: {r.status_code}`!`f")
 `=
 
-The first start after you edit requirements is slower, because pip
-downloads the packages. Later starts are near-instant. pip skips
-entries that are already satisfied.
+The first start after you edit requirements is slower, because the
+packages are downloaded. Later starts are quick.
 
 -~
 

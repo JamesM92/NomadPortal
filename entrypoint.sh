@@ -15,8 +15,8 @@ mkdir -p "$SITE_PAGES_DIR" "$SITE_FILES_DIR" "$SITE_LIB_DIR" "$SITE_DATA_DIR"
 # is the bind-mounted volume.
 if [ -f "$SITE_REQS" ]; then
   echo "[site] Installing packages from $SITE_REQS into $SITE_LIB_DIR..."
-  pip install --quiet --target "$SITE_LIB_DIR" -r "$SITE_REQS" \
-    || echo "[site] WARNING: pip install reported errors — check $SITE_LIB_DIR"
+  uv pip install --quiet --no-cache --target "$SITE_LIB_DIR" -r "$SITE_REQS" \
+    || echo "[site] WARNING: package install reported errors — check $SITE_LIB_DIR"
 fi
 
 # Make site/lib/ importable in every child process (notably the subprocesses

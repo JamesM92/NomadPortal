@@ -24,6 +24,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Security: pip is no longer in the Docker image.** pip bundles its own old
+  copies of certifi, urllib3, msgpack and setuptools, which was every
+  remaining Trivy finding. Packages listed in `site/requirements.txt` are now
+  installed with uv (pip-specific settings such as `pip.conf` no longer
+  apply). `.trivyignore` is removed, and the Trivy action is pinned to a
+  release commit instead of `master`.
+
 - **Security: dependency updates.** authlib 1.7.2 → 1.9.1 and setuptools
   83.0.0 → 84.1.0, for the advisories pip-audit reports against the old pins.
 
